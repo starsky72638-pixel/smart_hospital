@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分析结果 · AI 智慧医院</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="nav" id="nav"></div>
+
+  <div class="page page-wide">
+    <header class="header">
+      <h1 id="title">分析结果</h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <div class="alert alert-error" id="error-box" hidden role="alert"></div>
+    <div id="emergency-box" hidden style="margin-bottom:16px;"></div>
+
+    <div id="loading" class="card">
+      <div class="loading-inline"><span class="spinner-sm"></span>正在加载结果……</div>
+    </div>
+
+    <main id="content" hidden>
+      <!-- ============ 风险 ============ -->
+      <section class="card">
+        <div class="result-head">
+          <h2>风险等级</h2>
+          <span id="risk-badge"></span>
+        </div>
+        <p class="risk-advice" id="risk-advice"></p>
+      </section>
+
+      <!-- ============ 九段式 ============ -->
+      <section class="card" style="margin-top:20px;">
+        <div class="sections" id="sections"></div>
+      </section>
+
+      <!-- ============ 专科原始意见 ============ -->
+      <section class="card" style="margin-top:20px;">
+        <div class="result-head">
+          <h2>各专科的原始意见</h2>
+          <span class="meta" id="specialty-count"></span>
+        </div>
+        <p class="upload-hint" style="margin:0 0 6px;">
+          这里是每个专科 Agent 的结构化输出原文，未经二次总结。
+          上面第三节是它们的汇总。
+        </p>
+        <div id="specialties"></div>
+      </section>
+
+      <div class="toolbar">
+        <span class="meta" id="meta"></span>
+        <button type="button" class="btn-sm" id="back-history">历史咨询</button>
+        <button type="button" class="btn-sm" id="continue-btn">继续问诊</button>
+      </div>
+    </main>
+
+    <div class="disclaimer">
+      本服务提供的是健康信息参考与就医方向建议，<strong>不是医疗诊断</strong>。
+      如有剧烈疼痛、呼吸困难、意识改变、大出血等情况，请立即拨打 120 或前往急诊。
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/result.js"></script>
+</body>
+</html>

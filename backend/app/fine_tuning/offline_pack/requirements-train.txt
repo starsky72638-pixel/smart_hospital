@@ -1,0 +1,96 @@
+# 离线训练依赖（顶层声明）
+#
+# ⚠️ 2026-09-24 重大修订：本文件由「兼容区间」改为「显式钉版」。原因见下方【为什么必须钉版】。
+#
+# 【目标环境（结论来自 ms-swift 4.5.3 自带 README 的官方推荐表，非推测）】
+#   |            | 支持区间     | 官方推荐        |
+#   | python     | >=3.10       | 3.12           |
+#   | cuda       | —            | cuda12.8/13.0  |
+#   | torch      | >=2.0        | 2.8.0/2.11.0   |
+#   | transformers | >=4.33     | 4.57.6/5.12.1  |
+#   | datasets   | >=3.0,<4.8.5 | 3.6.0/4.8.4    |
+#   | peft       | >=0.11,<0.21 | —              |
+#   => 本项目取 **CUDA 12.8 一路**：torch 2.8.0 + transformers 4.57.6。
+#      该组合要求训练机 NVIDIA 驱动 >= 570（CUDA 12.8 的驱动下限）。
+#      若驱动只能到 CUDA 12.1（>=525），请改用 legacy 方案，见文末【legacy 回退】。
+#
+# 【为什么必须钉版】
+# 1. 腾讯/阿里镜像**不提供 PEP 658 元数据旁挂文件**（实测 `.metadata` 返回 404）。
+#    这意味着 pip 为了判断一个候选版本是否满足约束，**必须把整个 wheel 下完**才能读到
+#    METADATA（torch 单文件 850MB、vllm 单文件 400MB）。于是「一次依赖回溯」= 数 GB 流量。
+#    旧版文件写 `vllm>=0.7.2` 这种开区间时，pip 会把 vllm 从 0.30.0 一路回溯到 0.7.x，
+#    实测白耗 >2GB 且迟迟不收敛。
+# 2. 旧版文件写 `--torch-index cu121`，但 PyPI 上 torch>=2.6 的 Linux 轮子已改用
+#    `manylinux_2_28_x86_64` 标签，cu121 源里最高的 torch 只有 2.5.1。
+#    => 该 index 与 ms-swift 4.5.3 推荐的 CUDA 12.8 已不一致，故本次移除该 index 依赖。
+#
+# 【各钉版的血缘（均为实测 wheel METADATA，非记忆）】
+#   vllm 0.11.0 → torch==2.8.0, torchvision==0.23.0, torchaudio==2.8.0,
+#                 xformers==0.0.32.post1, transformers>=4.55.2
+#   torch 2.8.0 → 依赖 nvidia-*-cu12==12.8.x（cudnn 9.10.2.21 / nccl 2.27.3）
+#                 => 确认是 **CUDA 12.8** 构建（PyPI 版无 `+cu128` 本地标签，但内容即 cu128）
+#   lmdeploy 0.17.0 → peft<=0.14.0, transformers>=4.56.0, torch>=2.0, triton>=3.4.0
+#   ms-swift 4.5.3  → peft>=0.11,<0.21, transformers>=4.33,<5.17.0, datasets>=3.0,<4.8.5
+#   => peft 取交集 **0.14.0**（lmdeploy 的上限）；transformers 取 4.57.6（ms-swift 推荐）
+#
+# 【为什么 torch 不用 download.pytorch.org/whl/cu128】
+#   该 index 提供 `2.8.0+cu128` 本地版本标签，与 PyPI 上的 cu128 构建功能等价，但属境外源，
+#   本轮实测境内直连不稳。改用 PyPI + 腾讯镜像（3.90 MB/s）。CUDA 变体已用依赖声明核验。
+
+# ---- 微调框架（选型结论见 docs/离线打包与4bit量化方案.md §1）----
+ms-swift==4.5.3                  # 训练 + 合并 + 量化一体化（Qwen2.5-VL 原生支持）
+
+# ---- 训练底座（钉死，理由见文件头）----
+torch==2.8.0                     # CUDA 12.8 构建；要求驱动 >= 570
+torchvision==0.23.0
+torchaudio==2.8.0
+transformers==4.57.6             # ms-swift 4.5.3 官方推荐（4.x 线）；满足 vllm/lmdeploy 下限
+accelerate>=0.34
+peft==0.14.0                     # 交集钉版：ms-swift <0.21 ∩ lmdeploy <=0.14.0
+trl>=0.15,<1.0                   # ms-swift 4.5.3 声明的区间
+datasets>=3.0,<4.8.5
+safetensors>=0.4.5
+sentencepiece>=0.2.0
+einops>=0.8
+# deepspeed 已移出（2026-09-24 实测）：Linux 侧**只发 sdist、0 个 wheel**（wheel 仅 win_amd64）。
+# 在 `pip download --only-binary=:all: --platform manylinux*` 下必然失败，且失败点在下完
+# 十几 GB 之后。sdist 随包放在 `wheels-optional/`，训练机确需 ZeRO-2/3 时再
+# `pip install --no-index --find-links wheels-optional deepspeed`。
+# gptqmodel 同理移出（PyPI 上只有 sdist）：GPTQ 路径改走 optimum 内置后端。
+
+# ---- 多模态输入处理 ----
+qwen-vl-utils>=0.0.10            # Qwen2.5-VL 图像预处理（必须）
+pillow>=10.4
+pyarrow>=17.0                    # parquet 语料读取（本项目图像/问答语料）
+
+# ---- 4-bit 量化导出（阶段 3）----
+autoawq<=0.2.7.post3             # 0.2.9 在 PyPI 上**无 wheel**（只有 sdist），
+                                 # 故设上限，让 pip 直接落到 0.2.7.post3，避免无谓回溯
+optimum>=1.23                    # GPTQ 备选路径（自带后端，无需 gptqmodel）
+
+# ---- 部署与验证 ----
+vllm==0.11.0                     # 钉 torch 2.8.0 的那个版本（0.11.1+ 已跳去 torch 2.9.0）
+lmdeploy==0.17.0                 # 备选推理后端
+# gradio **必须钉版**（2026-09-24 实测，非推测）。写成开区间 `>=4.44` 时 pip 会从
+# 6.28.0 一路回溯到 5.3.0：实测下载 99 个候选、白耗约 5.9GB 流量才收敛。
+# 分界点精确落在 5.3.0 / 5.4.0：
+#   gradio 5.4.0 起新引入 `safehttpx`，并把 python-multipart 从 `>=0.0.9`
+#   改成**精确钉版 `==0.0.12`**；而整套栈已解析出 python-multipart==0.0.32
+#   => 5.4.0 及以上全部不可解，只能停在 5.3.0（= wheels.lock.txt 实际落版）。
+gradio==5.3.0                    # swift web-ui（可选，离线可用；钉版理由见上）
+
+# ---- 日志 / 评测 ----
+tensorboard>=2.18
+wandb                            # 离线时设 WANDB_DISABLED=true，仅作占位
+
+# ============================================================================
+# 【legacy 回退】若训练机驱动无法满足 CUDA 12.8（<570）
+# ----------------------------------------------------------------------------
+# 唯一可行方向是退到 CUDA 12.1，代价是必须同时退 vllm（因为 vllm 钉死 torch）：
+#   torch==2.5.1 + torchvision==0.20.1 + torchaudio==2.5.1 + vllm==0.7.4
+#   来源：https://download.pytorch.org/whl/cu121（带 +cu121 本地标签）
+# 注意：该组合已偏离 ms-swift 4.5.3 的官方推荐区间（>=2.0 仍满足，但非推荐版本），
+#       且 vllm 0.11 才有的若干 Qwen2.5-VL 修复将不可用，冒烟测试结论需相应放宽。
+# 执行方式：复制本文件为 requirements-train-cu121.txt 后按上面替换四行，
+#   并在 pack_offline_bundle.py 上加 `--torch-index https://download.pytorch.org/whl/cu121`。
+# ============================================================================

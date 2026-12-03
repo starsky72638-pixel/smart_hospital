@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "smart_hospital": "./app/graph/workflow.py:graph"
+  },
+  "env": "../.env"
+}

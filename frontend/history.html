@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>历史咨询 · AI 智慧医院</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="nav" id="nav"></div>
+
+  <div class="page page-wide">
+    <header class="header">
+      <h1>历史咨询</h1>
+      <p class="subtitle">点开任意一条可以继续问，之前的症状与专科意见都还在</p>
+    </header>
+
+    <div class="alert alert-error" id="error-box" hidden role="alert"></div>
+
+    <main class="card">
+      <div class="result-head">
+        <h2>我的咨询</h2>
+        <span class="meta" id="count"></span>
+      </div>
+      <div id="list">
+        <div class="loading-inline"><span class="spinner-sm"></span>正在加载……</div>
+      </div>
+      <div class="toolbar" id="more-row" hidden>
+        <span class="meta"></span>
+        <button type="button" class="btn-sm" id="more-btn">加载更多</button>
+      </div>
+    </main>
+
+    <div class="toolbar" style="border-top:none;padding-top:0;">
+      <span class="meta"></span>
+      <button type="button" class="btn-primary" id="new-btn" style="width:auto;margin:0;padding:11px 26px;font-size:15px;">
+        开始新的问诊
+      </button>
+    </div>
+
+    <div class="disclaimer">
+      咨询记录保存在本机浏览器对应的账户下。清除浏览器数据或换一台设备后，
+      需要用新的昵称重新开始。
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/history.js"></script>
+</body>
+</html>

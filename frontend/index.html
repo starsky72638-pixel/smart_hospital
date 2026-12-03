@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 智慧医院 · 症状初筛与专科分析</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="nav" id="nav"></div>
+
+  <div class="page page-wide">
+    <header class="header">
+      <h1>AI 智慧医院</h1>
+      <p class="subtitle">描述症状、拍下患处或上传检查报告 &rarr; 多专科并行分析</p>
+    </header>
+
+    <div class="alert alert-error" id="error-box" hidden role="alert"></div>
+
+    <!-- ============ 未登录：输入昵称 ============ -->
+    <main class="card" id="login-card" hidden>
+      <div class="field">
+        <label for="nickname">你的称呼</label>
+        <textarea
+          id="nickname"
+          rows="1"
+          maxlength="24"
+          placeholder="例如：小林"
+        ></textarea>
+        <p class="upload-hint">
+          只用来区分是谁的咨询记录。不需要手机号，也不需要密码。
+        </p>
+      </div>
+      <button type="button" class="btn-primary" id="login-btn">进入</button>
+    </main>
+
+    <!-- ============ 已登录：入口 + 最近咨询 ============ -->
+    <main id="home-main" hidden>
+      <section class="card">
+        <div class="result-head">
+          <h2 id="greeting">你好</h2>
+          <span class="meta">本次登录的咨询记录只在本机可见</span>
+        </div>
+        <p class="upload-hint" style="margin:0 0 18px;">
+          支持的症状方向：皮肤科、骨科、五官科（眼科 / 耳鼻喉科）。
+          描述症状时可以同时上传患处照片或检查报告，系统会一并分析。
+        </p>
+        <button type="button" class="btn-primary" id="new-btn">开始新的问诊</button>
+      </section>
+
+      <section class="card" style="margin-top:20px;">
+        <div class="result-head">
+          <h2>最近的咨询</h2>
+          <a class="meta" href="/history.html">查看全部 &rarr;</a>
+        </div>
+        <div id="recent">
+          <div class="loading-inline"><span class="spinner-sm"></span>正在加载……</div>
+        </div>
+      </section>
+    </main>
+
+    <div class="disclaimer">
+      本服务提供的是健康信息参考与就医方向建议，<strong>不是医疗诊断</strong>。
+      系统不会给出确定性诊断结论，也不会推荐处方药。
+      如有剧烈疼痛、呼吸困难、意识改变、大出血等情况，请立即拨打 120 或前往急诊。
+    </div>
+
+    <footer class="footer">
+      <p>AI 分析结果仅供健康咨询、症状初筛与就医分诊参考，不能替代医生诊断。</p>
+    </footer>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

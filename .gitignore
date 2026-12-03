@@ -1,0 +1,77 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---- Virtualenv ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- 环境变量（含 API Key，禁止入库）----
+.env
+.env.local
+*.env
+!.env.example
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.swp
+
+# ---- 测试 / 缓存 ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- LangGraph 本地运行产物 ----
+.langgraph_api/
+*.sqlite
+*.db
+
+# ---- 运行日志（滚动生成，不入库）----
+logs/
+*.log
+
+# ---- 临时文件 ----
+.tmp/
+
+# ---- 医疗数据 / 影像（体积大且涉隐私，一律不入库）----
+data/
+# RAG 原始语料已迁移至 E:\smart_hospital\data\rag\rag-raw（原位置为目录联接 junction）
+# 必须忽略，否则 git 会穿透 junction 遍历整个 E 盘
+rag-raw/
+*.dcm
+*.dicom
+*.nii
+*.nii.gz
+*.png
+*.jpg
+*.jpeg
+!docs/**/*.png
+
+# ---- 手工备份快照 / 归档（.orig / .before 单文件快照，不入库）----
+_backup_*/
+_archive/
+*.bak
+
+# ---- 微调子模块的本地挂载点（junction 指向 E 盘，禁止穿透遍历）----
+backend/app/fine_tuning/datasets/
+backend/app/fine_tuning/model/
+backend/app/fine_tuning/outputs/
+
+# ---- 内部材料（仅本地留存，不进入公开仓库）----
+比赛材料真实性审查报告_*.md
+交付材料编写指南与本地数据资产索引.md
+程序生成文档.md
+tools/acceptance/
+docs/P1_D1_遗留事项存档.md

@@ -1,0 +1,55 @@
+# 直接依赖 —— 版本为当前已安装且验证通过的版本
+# 完整传递依赖快照见 requirements.lock.txt
+#
+# 注意：LangGraph 1.x 与 0.x API 不兼容，请勿参照 0.x 教程降级
+
+# ---- Agent 框架 ----
+langgraph==1.2.11
+langchain==1.4.0
+langgraph-cli[inmem]==0.4.31
+
+# ⚠ 不要删除 colorama！
+# 它看起来像 pytest 的附带依赖（pip show 也只列 pytest），但 langgraph_api
+# 的日志模块用 structlog ConsoleRenderer(colors=True)，在 Windows 上强制需要它。
+# 缺失时 `langgraph dev` 会以一句极具误导性的
+# "AttributeError: module 'langgraph_api' has no attribute 'logging'" 崩溃——
+# 报的是 logging 属性缺失，真因却是 colorama 没装。
+# structlog 未将其声明为硬依赖，故 pip 不会自动装回。
+colorama==0.4.6; sys_platform == "win32"
+
+# ---- Web 服务 ----
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+python-multipart==0.0.32      # FastAPI 解析 multipart/form-data 上传所需
+
+# ---- MCP 能力层（第 25-29 节）----
+# 进程内真实 MCP 协议（JSON-RPC over memory stream），不启子进程。
+# mcp 2.x 把 FastMCP 更名为 MCPServer（mcp.server.mcpserver），低层 API 见
+# backend/app/mcp/server.py 的说明。
+mcp==2.2.0
+
+# ---- 持久化（第 44/45 节）----
+# MySQL 8 的 caching_sha2_password 认证需要 cryptography，缺了它
+# aiomysql 会在连接阶段抛 "cryptography package is required for sha256_password"。
+sqlalchemy==2.0.52            # 异步 ORM（2.0 风格，Mapped[...] 注解）
+aiomysql==0.3.2               # MySQL 异步驱动
+cryptography==50.0.1          # MySQL 8 caching_sha2_password 认证必需
+
+# ---- 多模态模型 ----
+openai==3.11.0                # 经 OpenAI 兼容协议接入 DashScope（qwen3.5-omni-flash）
+
+# ---- 图片 / 报告预处理 ----
+pillow==12.3.0                # 校验 / 缩放 / 转 JPEG / EXIF 摆正
+pypdf==6.18.0                 # 真 PDF 报告抽文本；拍照的报告走多模态识图
+
+# ---- 配置 ----
+python-dotenv==1.2.3
+
+# ---- 开发 / 调试 / 测试（第 58 节）----
+grandalf==0.8                 # graph.get_graph().draw_ascii() 图结构可视化
+pytest==9.1.1                 # 单元测试（Guardrail 规则 / 路由 / JSON 解析 / …）
+pytest-asyncio==1.4.0         # 节点与工具几乎全是 async，缺它测试只能同步跑
+
+# ---- 尚未引入（超出第 70 节 MVP 范围，此处仅作规划备注）----
+# pymilvus                 # 第 72 节：医学知识库向量检索
+# redis                    # 多实例部署时的会话/限流共享缓存

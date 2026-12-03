@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>问诊中 · AI 智慧医院</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="nav" id="nav"></div>
+
+  <div class="page page-wide">
+    <header class="header">
+      <h1 id="page-title">问诊</h1>
+      <p class="subtitle" id="page-sub">描述你的不适，信息越具体，分析方向越准确</p>
+    </header>
+
+    <div class="alert alert-error" id="error-box" hidden role="alert"></div>
+    <div id="emergency-box" hidden style="margin-bottom:16px;"></div>
+
+    <main class="card">
+      <div class="chat" id="chat">
+        <div class="chat-empty" id="chat-empty">
+          <div>
+            <p>可以这样描述：</p>
+            <p>「右眼红痒三四天，早上分泌物多，没有视力下降」</p>
+            <p>也可以直接上传患处照片或检查报告。</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="followup"></div>
+
+      <div class="composer">
+        <textarea
+          id="input"
+          rows="3"
+          maxlength="4000"
+          placeholder="描述症状（Ctrl+Enter 发送）……"
+        ></textarea>
+        <div class="chips" id="chips" hidden></div>
+        <div class="composer-row">
+          <input type="file" id="file-input" accept="image/*,.pdf" multiple hidden>
+          <button type="button" class="btn-sm" id="pick-btn">图片 / 报告</button>
+          <button type="button" class="btn-sm" id="result-btn">查看完整结果</button>
+          <button type="button" class="btn-primary" id="send-btn">发送</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="disclaimer">
+      本服务提供的是健康信息参考与就医方向建议，<strong>不是医疗诊断</strong>。
+      如有剧烈疼痛、呼吸困难、意识改变、大出血等情况，请立即拨打 120 或前往急诊。
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/consult.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "routing": {
+    "n": 10834,
+    "sha1": "selfheal-no-source:10834",
+    "built_at": "2026-10-02T10:05:44.293267+00:00",
+    "note": "自愈补写：仅条数信号（未重算向量/未读源 JSON）"
+  },
+  "dermatology": {
+    "n": 671,
+    "sha1": "selfheal-no-source:671",
+    "built_at": "2026-10-02T10:05:44.299787+00:00",
+    "note": "自愈补写：仅条数信号（未重算向量/未读源 JSON）"
+  },
+  "orthopedics": {
+    "n": 607,
+    "sha1": "selfheal-no-source:607",
+    "built_at": "2026-10-02T10:05:44.306218+00:00",
+    "note": "自愈补写：仅条数信号（未重算向量/未读源 JSON）"
+  },
+  "ent": {
+    "n": 266,
+    "sha1": "selfheal-no-source:266",
+    "built_at": "2026-10-02T10:05:44.311938+00:00",
+    "note": "自愈补写：仅条数信号（未重算向量/未读源 JSON）"
+  },
+  "ophthalmology": {
+    "n": 482,
+    "sha1": "selfheal-no-source:482",
+    "built_at": "2026-10-02T10:05:44.316768+00:00",
+    "note": "自愈补写：仅条数信号（未重算向量/未读源 JSON）"
+  }
+}
