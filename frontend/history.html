@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>历史咨询 · AI 智慧医院</title>
-  <link rel="stylesheet" href="/css/style.css?v=portal1">
+  <link rel="stylesheet" href="/css/style.css?v=portal2">
 </head>
-<body>
+<body class="history-page">
   <div class="nav" id="nav"></div>
 
   <div class="page page-wide">
     <header class="header">
       <h1>历史咨询</h1>
-      <p class="subtitle">点开任意一条可以继续问，之前的症状与专科意见都还在</p>
+      <p class="subtitle">选择咨询标题继续对话，或查看该次分析结果。</p>
+      <button type="button" class="btn-primary" id="new-btn" style="width:auto;margin:0;padding:11px 26px;font-size:15px;">
+        开始新的问诊
+      </button>
     </header>
 
     <div class="alert alert-error" id="error-box" hidden role="alert"></div>
@@ -33,19 +36,12 @@
       </div>
     </main>
 
-    <div class="toolbar" style="border-top:none;padding-top:0;">
-      <span class="meta"></span>
-      <button type="button" class="btn-primary" id="new-btn" style="width:auto;margin:0;padding:11px 26px;font-size:15px;">
-        开始新的问诊
-      </button>
-    </div>
-
     <div class="disclaimer">
       咨询记录保存在服务器。清除浏览器数据或更换设备后，无法凭昵称找回。
     </div>
   </div>
 
-  <script src="/js/api.js?v=portal1"></script>
-  <script src="/js/history.js?v=portal1"></script>
+  <script src="/js/api.js?v=portal2"></script>
+  <script src="/js/history.js?v=portal2"></script>
 </body>
 </html>

@@ -4,21 +4,43 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI 智慧医院 · 症状初筛与专科分析</title>
-  <link rel="stylesheet" href="/css/style.css?v=portal1">
+  <link rel="stylesheet" href="/css/style.css?v=portal2">
 </head>
-<body>
+<body class="index-page">
   <div class="nav" id="nav"></div>
 
   <div class="page page-wide">
     <header class="header welcome">
-      <span class="eyebrow">AI 辅助分诊</span>
+      <span class="eyebrow">智慧导诊中心</span>
       <h1>今天，哪里不舒服？</h1>
-      <p class="subtitle">描述不适，按提示补充信息，查看就医建议。</p>
-      <svg class="pulse" viewBox="0 0 260 170" aria-hidden="true">
-        <circle cx="136" cy="85" r="78" fill="#bdece9"/>
-        <circle cx="136" cy="85" r="61" fill="#ffffff" opacity=".55"/>
-        <path d="M136 141C112 119 76 97 76 67A31 31 0 0 1 136 55A31 31 0 0 1 196 67C196 97 160 119 136 141" fill="#087e89"/>
-        <path d="M45 86H112L124 62L140 109L151 86H227" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <p class="subtitle">从一句话开始，整理症状与就医方向。</p>
+      <svg class="campus" viewBox="0 0 550 190" aria-hidden="true">
+        <defs>
+          <pattern id="glass" width="26" height="23" patternUnits="userSpaceOnUse">
+            <rect width="19" height="15" rx="2" fill="#368b9a"/>
+            <path d="M0 0H19L0 13" fill="#6bc4c6"/>
+          </pattern>
+          <g id="tree"><path d="M0 0V-34" stroke="#115260" stroke-width="5"/>
+            <ellipse cy="-48" rx="17" ry="35" fill="#48bdab"/>
+            <path d="M0-21V-70Q26-37 0-21" fill="#26988c"/></g>
+        </defs>
+        <circle cx="410" cy="78" r="75" fill="#a1f4e0" opacity=".3"/>
+        <path d="M0 130Q94 76 202 112T400 101T550 90V190H0" fill="#379b9d"/>
+        <path d="M0 140L81 113L153 128L207 113L314 131L550 97V190H0" fill="#69c4b9"/>
+        <path d="M135 164V89H427V164" fill="#c8f1ed"/>
+        <path d="M427 89L463 103V164H427" fill="#80c5c6"/>
+        <path d="M145 98H416V146H145Z" fill="url(#glass)"/>
+        <path d="M220 164V29H338V164" fill="#f8ffff"/>
+        <path d="M338 29L370 43V164H338" fill="#94d8d5"/>
+        <path d="M232 76H327V125H232Z" fill="url(#glass)"/>
+        <path d="M279 40V66M266 53H292" stroke="#06877f" stroke-width="9"/>
+        <path d="M248 164V135H310V164" fill="#17697a"/>
+        <path d="M279 135V164" stroke="#91dcd7" stroke-width="3"/>
+        <path d="M234 134H324" stroke="#65cdbb" stroke-width="7"/>
+        <path d="M0 163H550V190H0" fill="#99ded2"/>
+        <path d="M248 163H310L357 190H199Z" fill="#e4f9f7"/>
+        <use href="#tree" x="87" y="173"/><use href="#tree" x="122" y="161"/>
+        <use href="#tree" x="456" y="171"/><use href="#tree" x="488" y="162"/>
       </svg>
     </header>
 
@@ -26,6 +48,8 @@
 
     <!-- ============ 未登录：输入昵称 ============ -->
     <main class="card" id="login-card" hidden>
+      <h2>开始咨询</h2>
+      <p class="intro">支持文字描述、症状照片和检查报告</p>
       <div class="field">
         <label for="nickname">怎么称呼你？</label>
         <textarea
@@ -66,12 +90,15 @@
       </section>
     </main>
 
+    <ol class="journey" aria-label="咨询流程">
+      <li><b>01</b>描述不适</li><li><b>02</b>按需补充信息</li><li><b>03</b>查看就医建议</li>
+    </ol>
     <section class="guide" aria-label="科室导航">
-      <h2>了解支持的专科</h2>
+      <h2>专科咨询指南</h2>
       <div class="departments">
-        <details><summary>皮肤科</summary>描述皮肤变化、出现部位和持续时间，可附清晰近照。</details>
-        <details><summary>骨科</summary>说明不适位置、受伤经过和活动受限情况。</details>
-        <details><summary>五官科</summary>说明眼、耳、鼻或咽喉的不适，注明左右侧和变化。</details>
+        <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7Q5 4 9 7T16 7T22 7M2 12Q5 9 9 12T16 12T22 12M2 17Q5 14 9 17T16 17T22 17"/></svg>皮肤科</summary>描述皮肤变化、出现部位和持续时间，可附清晰近照。</details>
+        <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13L13 6C12 1 18 1 18 5C23 5 23 11 18 10L10 18C11 23 5 23 5 19C1 19 1 13 6 13Z"/></svg>骨科</summary>说明不适位置、受伤经过和活动受限情况。</details>
+        <details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-2 22 12Q12 26 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>五官科</summary>说明眼、耳、鼻或咽喉的不适，注明左右侧和变化。</details>
       </div>
     </section>
     <div class="disclaimer">
@@ -80,12 +107,10 @@
       如有剧烈疼痛、呼吸困难、意识改变、大出血等情况，请立即拨打 120 或前往急诊。
     </div>
 
-    <footer class="footer">
-      <p>AI 分析结果仅供健康咨询、症状初筛与就医分诊参考，不能替代医生诊断。</p>
-    </footer>
+
   </div>
 
-  <script src="/js/api.js?v=portal1"></script>
-  <script src="/js/home.js?v=portal1"></script>
+  <script src="/js/api.js?v=portal2"></script>
+  <script src="/js/home.js?v=portal2"></script>
 </body>
 </html>

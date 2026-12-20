@@ -227,9 +227,9 @@
     risk_screening: { icon: "🛡️", text: "执行前置风险评估与急重症筛查" },
     emergency_response: { icon: "🚨", text: "识别到急症信号，立即给出就医提示" },
     followup_ask: { icon: "❓", text: "整理需要补充的关键信息" },
-    specialist_dispatch: { icon: "🧭", text: "多专科智能路由判定" },
-    specialty_analysis: { icon: "🩺", text: "专科 Agent 会诊与深度推理" },
-    result_fusion: { icon: "📋", text: "整合生成九段式诊疗报告" },
+    specialist_dispatch: { icon: "🧭", text: "匹配相关专科" },
+    specialty_analysis: { icon: "🩺", text: "分析相关专科信息" },
+    result_fusion: { icon: "📋", text: "汇总分析信息" },
     risk_review: { icon: "🔎", text: "复核风险等级" },
     finalize: { icon: "📝", text: "整理最终答复" },
     output_guardrail: { icon: "🔒", text: "输出安全与合规检查" },
@@ -343,7 +343,7 @@
     head.setAttribute("aria-expanded", "true");
     head.innerHTML =
       '<span class="thinking-pulse"></span>' +
-      '<span class="thinking-title">Agent 正在协同分析…</span>' +
+      '<span class="thinking-title">正在分析本轮信息…</span>' +
       '<span class="thinking-chip" hidden></span>' +
       '<span class="thinking-meta"></span>' +
       '<span class="thinking-chevron" hidden>▾</span>';
@@ -368,7 +368,7 @@
 
     var startedAt = window.performance.now();
     /**
-     * key → {el, timeEl, detailEl, bodyEl, subEl, panel, draftEl,
+     * key → {el, timeEl, detailEl, bodyEl, panel, draftEl,
      *        status, isExpanded, manual, hasContent, startedAt}
      */
     var items = {};
@@ -509,18 +509,8 @@
         item.detailEl.textContent = "· " + detail;
       }
 
-      // 专科节点内部第一步就是 `guideline_for()`（specialist.py:122），
-      // 所以「检索指南」挂在专科步骤下面，不单独占一个后端阶段。
-      if (event.stage === "specialty_analysis") {
-        item.subEl = document.createElement("div");
-        item.subEl.className = "thinking-substep";
-        item.subEl.textContent = "📚 检索专科临床指南与循证知识库…";
-        // 插在草稿区之前：它是这一步的**子活动**，理应排在产出内容上方
-        item.contentEl.insertBefore(item.subEl, item.draftEl);
-
-        if (detail && chosen.indexOf(detail) < 0) {
-          chosen.push(detail);
-        }
+      if (event.stage === "specialty_analysis" && detail && chosen.indexOf(detail) < 0) {
+        chosen.push(detail);
       }
 
       // 运行中先展开：面板里暂时是「推理中」占位。
@@ -600,9 +590,7 @@
 
     // 外层展开期间窗口变窄会让文字换行、实际高度变大。
     // 展开到位后上限已解成 `none`，此时 `syncOuterHeight()` 自动跳过。
-    window.addEventListener("resize", function () {
-      syncOuterHeight();
-    });
+    window.addEventListener("resize", syncOuterHeight);
 
     head.addEventListener("click", function () {
       if (!done) {
@@ -652,9 +640,6 @@
         // ---- 以下都是「这一步结束了」 ----
         clearDwell(key);
         item.timeEl.textContent = formatMs(now() - item.startedAt);
-        if (item.subEl) {
-          item.subEl.textContent = "📚 已检索专科临床指南与循证知识库";
-        }
         if (event.stage === "specialty_analysis") {
           backfillDispatch();
         }
@@ -701,6 +686,7 @@
           return;
         }
         done = true;
+        window.removeEventListener("resize", syncOuterHeight);
         if (timer) {
           window.clearInterval(timer);
           timer = null;
@@ -717,14 +703,16 @@
         order.forEach(function (key) {
           var item = items[key];
           if (item.status === "running") {
-            item.status = failed ? "error" : "done";
+            item.status = "unknown";
+            item.timeEl.textContent = "未确认";
+            item.draftEl.className = "thinking-step-draft";
+            item.draftEl.textContent = "未收到该步骤的结束事件。";
+            item.hasContent = true;
+            item.el.setAttribute("data-has-content", "true");
             item.el.setAttribute("data-status", item.status);
           }
           if (!item.timeEl.textContent) {
             item.timeEl.textContent = formatMs(t - item.startedAt);
-          }
-          if (item.subEl && item.status !== "running") {
-            item.subEl.textContent = "📚 已检索专科临床指南与循证知识库";
           }
           if (item.status === "error" && !failedItem) {
             failedItem = item;
@@ -741,7 +729,7 @@
         pulseEl.className = "thinking-flag";
         titleEl.textContent = failed
           ? "本轮分析中断，点击查看已执行到哪一步"
-          : "查看完整 Agent 决策链路与推理耗时";
+          : "查看本轮分析步骤与耗时";
         chipEl.hidden = false;
         chevEl.hidden = false;
         metaEl.textContent = order.length + " 步 · " + total;
@@ -796,6 +784,84 @@
     }
   });
 
+  // 一轮一个监视器。只展示收到的阶段，不预设专科数或完成百分比。
+  function startMonitor(hasMedia) {
+    var list = document.getElementById("signals");
+    // 支持发布期间仍停留在上一版的 HTML。
+    if (!list) return { push: function () {}, finish: function () {}, finished: function () { return true; } };
+    var phase = document.getElementById("phase");
+    var note = document.getElementById("phase-note");
+    var clock = document.getElementById("elapsed");
+    var started = performance.now();
+    var ended = false;
+    var steps = new Map();
+    var labels = {
+      input_guardrail: "输入检查", input_analysis: "理解描述",
+      multimodal_analysis: "读取附件", symptom_extraction: "整理症状",
+      risk_screening: "风险筛查", specialist_dispatch: "匹配专科",
+      specialty_analysis: "专科分析", result_fusion: "汇总分析",
+      followup_ask: "准备追问", emergency_response: "紧急提示",
+      risk_review: "风险复核", finalize: "整理答复", output_guardrail: "输出检查"
+    };
+    list.replaceChildren();
+    phase.dataset.state = "active";
+    phase.textContent = "等待服务响应";
+    note.textContent = "根据本轮问题，部分步骤可能跳过或同时进行。";
+    clock.hidden = false;
+    function tick() { clock.textContent = ((performance.now() - started) / 1000).toFixed(1) + " 秒"; }
+    tick();
+    var timer = window.setInterval(tick, 250);
+
+    function update(row, state) {
+      row.dataset.state = state;
+      row.lastChild.textContent = { running: "进行中", done: "完成", error: "异常", unknown: "未确认" }[state];
+    }
+    return {
+      finished: function () { return ended; },
+      push: function (event) {
+        if (ended || !event.stage || (!hasMedia && event.stage === "multimodal_analysis")) return;
+        var key = JSON.stringify([event.stage, event.detail || ""]);
+        var row = steps.get(key);
+        if (!row) {
+          row = document.createElement("li");
+          var name = document.createElement("span");
+          name.textContent = (labels[event.stage] || event.label || "其他处理") +
+            (event.detail ? " · " + event.detail : "");
+          row.append(name, document.createElement("small"));
+          steps.set(key, row);
+          list.appendChild(row);
+        }
+        update(row, ["running", "done", "error"].includes(event.status) ? event.status : "unknown");
+        var active = Array.from(steps.values()).filter(function (r) { return r.dataset.state === "running"; });
+        phase.textContent = active.length > 1 ? active.length + " 项同时进行" :
+          active.length ? active[0].firstChild.textContent : "等待后续响应";
+        list.scrollTop = list.scrollHeight;
+      },
+      finish: function (data, error) {
+        if (ended) return;
+        ended = true;
+        window.clearInterval(timer);
+        tick();
+        var failed = false;
+        steps.forEach(function (row) {
+          if (row.dataset.state === "running") update(row, "unknown");
+          if (row.dataset.state === "error") failed = true;
+        });
+        var risk = data && data.risk;
+        var urgent = risk && (risk.is_emergency || Number(risk.level) >= 4);
+        var limited = failed || (data && (data.degraded || (data.unavailable_specialties || []).length));
+        phase.dataset.state = urgent || error || limited ? "attention" : "ready";
+        phase.textContent = error ? (error.aborted ? "已停止" : "分析中断") :
+          urgent ? "请先查看紧急提示" : data.needs_followup ? "需要补充信息" :
+          limited ? "部分分析未完成" : "本轮答复已生成";
+        note.textContent = error ? "未收到完整结果，请查看对话中的提示。" :
+          limited ? "部分步骤或专科意见不可用，请留意答复中的说明。" :
+          data.needs_followup ? "请在对话框中补充信息。" : "本轮耗时包含网络等待时间。";
+      }
+    };
+  }
+
+
   function send() {
     var content = input.value.trim();
     var attachmentIds = pending
@@ -826,13 +892,16 @@
     clearPending();
 
     var panel = createThinkingChain({ hasMedia: attachmentIds.length > 0 });
+    var monitor = startMonitor(attachmentIds.length > 0);
     currentStream = API.streamChat(
       { session_id: sessionId, content: content, attachment_ids: attachmentIds },
       {
         stage: function (event) {
+          monitor.push(event);
           panel.push(event);
         },
         result: function (data) {
+          monitor.finish(data);
           panel.finish();
           renderMessage("assistant", data.reply || "", [], {
             risk: data.risk,
@@ -851,6 +920,7 @@
           }
         },
         error: function (err) {
+          monitor.finish(null, err);
           panel.finish(true);
           var wrap = document.createElement("div");
           wrap.className = "msg msg-ai";
@@ -862,6 +932,11 @@
           scrollToBottom();
         },
         done: function () {
+          if (!monitor.finished()) {
+            monitor.finish(null, {});
+            panel.finish(true);
+            API.showError("连接已结束，未收到结果。请先查看历史记录，避免重复提交。");
+          }
           currentStream = null;
           running = false;
           setBusy(false);

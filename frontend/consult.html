@@ -4,21 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>问诊中 · AI 智慧医院</title>
-  <link rel="stylesheet" href="/css/style.css?v=portal1">
+  <link rel="stylesheet" href="/css/style.css?v=portal2">
 </head>
-<body>
+<body class="consult-page">
   <div class="nav" id="nav"></div>
 
   <div class="page page-wide">
     <header class="header">
       <h1 id="page-title">问诊</h1>
-      <p class="subtitle" id="page-sub">描述你的不适，信息越具体，分析方向越准确</p>
+      <p class="subtitle" id="page-sub">描述不适的部位、持续时间和近期变化</p>
     </header>
 
     <div class="alert alert-error" id="error-box" hidden role="alert"></div>
     <div id="emergency-box" hidden style="margin-bottom:16px;"></div>
 
-    <main class="card">
+    <div class="workspace">
+      <main class="card">
       <div class="chat" id="chat">
         <div class="chat-empty" id="chat-empty">
           <div>
@@ -52,6 +53,13 @@
         </div>
       </div>
     </main>
+    <aside class="monitor card" aria-label="本轮 AI 分析进度">
+      <div class="monitor-top"><h2>AI 分析进度</h2><time id="elapsed" hidden></time></div>
+      <p id="phase" role="status">等待发送</p>
+      <ol id="signals"></ol>
+      <p id="phase-note">发送后，这里会显示本轮实际执行的步骤。可在对话中展开步骤查看详情。</p>
+    </aside>
+    </div>
 
     <div class="disclaimer">
       本服务提供的是健康信息参考与就医方向建议，<strong>不是医疗诊断</strong>。
@@ -59,7 +67,7 @@
     </div>
   </div>
 
-  <script src="/js/api.js?v=portal1"></script>
-  <script src="/js/consult.js?v=portal1"></script>
+  <script src="/js/api.js?v=portal2"></script>
+  <script src="/js/consult.js?v=portal2"></script>
 </body>
 </html>
