@@ -4,15 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI 智慧医院 · 症状初筛与专科分析</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=portal1">
 </head>
 <body>
   <div class="nav" id="nav"></div>
 
   <div class="page page-wide">
-    <header class="header">
-      <h1>AI 智慧医院</h1>
-      <p class="subtitle">描述症状、拍下患处或上传检查报告 &rarr; 多专科并行分析</p>
+    <header class="header welcome">
+      <span class="eyebrow">AI 辅助分诊</span>
+      <h1>今天，哪里不舒服？</h1>
+      <p class="subtitle">描述不适，按提示补充信息，查看就医建议。</p>
+      <svg class="pulse" viewBox="0 0 260 170" aria-hidden="true">
+        <circle cx="136" cy="85" r="78" fill="#bdece9"/>
+        <circle cx="136" cy="85" r="61" fill="#ffffff" opacity=".55"/>
+        <path d="M136 141C112 119 76 97 76 67A31 31 0 0 1 136 55A31 31 0 0 1 196 67C196 97 160 119 136 141" fill="#087e89"/>
+        <path d="M45 86H112L124 62L140 109L151 86H227" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
     </header>
 
     <div class="alert alert-error" id="error-box" hidden role="alert"></div>
@@ -20,7 +27,7 @@
     <!-- ============ 未登录：输入昵称 ============ -->
     <main class="card" id="login-card" hidden>
       <div class="field">
-        <label for="nickname">你的称呼</label>
+        <label for="nickname">怎么称呼你？</label>
         <textarea
           id="nickname"
           rows="1"
@@ -28,10 +35,10 @@
           placeholder="例如：小林"
         ></textarea>
         <p class="upload-hint">
-          只用来区分是谁的咨询记录。不需要手机号，也不需要密码。
+          可用昵称，无需真实姓名。记录保存在服务器，清除浏览器数据后无法凭昵称找回。
         </p>
       </div>
-      <button type="button" class="btn-primary" id="login-btn">进入</button>
+      <button type="button" class="btn-primary" id="login-btn">开始智能问诊 →</button>
     </main>
 
     <!-- ============ 已登录：入口 + 最近咨询 ============ -->
@@ -39,7 +46,7 @@
       <section class="card">
         <div class="result-head">
           <h2 id="greeting">你好</h2>
-          <span class="meta">本次登录的咨询记录只在本机可见</span>
+          <span class="meta">请使用当前浏览器查看历史记录</span>
         </div>
         <p class="upload-hint" style="margin:0 0 18px;">
           支持的症状方向：皮肤科、骨科、五官科（眼科 / 耳鼻喉科）。
@@ -59,6 +66,14 @@
       </section>
     </main>
 
+    <section class="guide" aria-label="科室导航">
+      <h2>了解支持的专科</h2>
+      <div class="departments">
+        <details><summary>皮肤科</summary>描述皮肤变化、出现部位和持续时间，可附清晰近照。</details>
+        <details><summary>骨科</summary>说明不适位置、受伤经过和活动受限情况。</details>
+        <details><summary>五官科</summary>说明眼、耳、鼻或咽喉的不适，注明左右侧和变化。</details>
+      </div>
+    </section>
     <div class="disclaimer">
       本服务提供的是健康信息参考与就医方向建议，<strong>不是医疗诊断</strong>。
       系统不会给出确定性诊断结论，也不会推荐处方药。
@@ -70,7 +85,7 @@
     </footer>
   </div>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/home.js"></script>
+  <script src="/js/api.js?v=portal1"></script>
+  <script src="/js/home.js?v=portal1"></script>
 </body>
 </html>

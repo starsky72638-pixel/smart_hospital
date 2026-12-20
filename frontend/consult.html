@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>问诊中 · AI 智慧医院</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=portal1">
 </head>
 <body>
   <div class="nav" id="nav"></div>
@@ -22,9 +22,13 @@
       <div class="chat" id="chat">
         <div class="chat-empty" id="chat-empty">
           <div>
-            <p>可以这样描述：</p>
-            <p>「右眼红痒三四天，早上分泌物多，没有视力下降」</p>
-            <p>也可以直接上传患处照片或检查报告。</p>
+            <strong>从最困扰你的症状说起</strong>
+            <p>写下部位、持续时间和变化，或选择模拟示例填入输入框。</p>
+            <div class="samples">
+              <button class="btn-sm" data-sample="手背出现几处红斑，持续两天，有点痒。">皮肤不适</button>
+              <button class="btn-sm" data-sample="昨天跑步后右膝疼痛，上楼时更明显。">关节疼痛</button>
+              <button class="btn-sm" data-sample="右眼红痒三四天，早上分泌物多，没有视力下降。">眼部不适</button>
+            </div>
           </div>
         </div>
       </div>
@@ -33,12 +37,13 @@
 
       <div class="composer">
         <textarea
-          id="input"
+          id="input" aria-label="症状描述"
           rows="3"
           maxlength="4000"
           placeholder="描述症状（Ctrl+Enter 发送）……"
         ></textarea>
         <div class="chips" id="chips" hidden></div>
+        <p class="upload-hint">上传前请遮盖姓名、证件号、条形码等个人信息。仅用于演示时请使用模拟资料。</p>
         <div class="composer-row">
           <input type="file" id="file-input" accept="image/*,.pdf" multiple hidden>
           <button type="button" class="btn-sm" id="pick-btn">图片 / 报告</button>
@@ -54,7 +59,7 @@
     </div>
   </div>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/consult.js"></script>
+  <script src="/js/api.js?v=portal1"></script>
+  <script src="/js/consult.js?v=portal1"></script>
 </body>
 </html>

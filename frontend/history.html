@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>历史咨询 · AI 智慧医院</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=portal1">
 </head>
 <body>
   <div class="nav" id="nav"></div>
@@ -22,6 +22,8 @@
         <h2>我的咨询</h2>
         <span class="meta" id="count"></span>
       </div>
+      <input id="filter" type="search" placeholder="搜索已加载的咨询标题" aria-label="搜索已加载的咨询标题">
+      <p id="matches" role="status" hidden></p>
       <div id="list">
         <div class="loading-inline"><span class="spinner-sm"></span>正在加载……</div>
       </div>
@@ -39,12 +41,11 @@
     </div>
 
     <div class="disclaimer">
-      咨询记录保存在本机浏览器对应的账户下。清除浏览器数据或换一台设备后，
-      需要用新的昵称重新开始。
+      咨询记录保存在服务器。清除浏览器数据或更换设备后，无法凭昵称找回。
     </div>
   </div>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/history.js"></script>
+  <script src="/js/api.js?v=portal1"></script>
+  <script src="/js/history.js?v=portal1"></script>
 </body>
 </html>

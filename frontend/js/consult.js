@@ -43,6 +43,14 @@
   var chat = document.getElementById("chat");
   var chatEmpty = document.getElementById("chat-empty");
   var input = document.getElementById("input");
+  chatEmpty.addEventListener("click", function (event) {
+    var sample = event.target.closest("[data-sample]");
+    if (!sample || input.disabled) return;
+    if (input.value.trim() && !window.confirm("用模拟示例替换当前草稿？")) return;
+    input.value = sample.dataset.sample;
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  });
   var fileInput = document.getElementById("file-input");
   var pickBtn = document.getElementById("pick-btn");
   var sendBtn = document.getElementById("send-btn");

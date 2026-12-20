@@ -93,6 +93,13 @@
     var risk = result.risk || {};
     riskBadge.innerHTML = API.riskBadge(risk);
     riskAdvice.textContent = risk.advice || "";
+    var sections = result.sections || {};
+    var emergency = risk.is_emergency || Number(risk.level) >= 4;
+    var care = emergency ? "" : sections.care_advice;
+    document.getElementById("brief-symptoms").textContent = sections.symptom_summary || "";
+    document.getElementById("brief-care").textContent = care ? "就医建议：" + care : "";
+    document.getElementById("brief").hidden = !sections.symptom_summary && !care;
+    document.getElementById("print").onclick = function () { window.print(); };
 
     if (risk.is_emergency || parseInt(risk.level || 0, 10) >= 4) {
       var signals = (risk.signals || []).length

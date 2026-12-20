@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>分析结果 · AI 智慧医院</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=portal1">
 </head>
 <body>
   <div class="nav" id="nav"></div>
@@ -30,6 +30,12 @@
           <span id="risk-badge"></span>
         </div>
         <p class="risk-advice" id="risk-advice"></p>
+        <div id="brief" hidden>
+          <h3>就诊摘要</h3>
+          <p id="brief-symptoms"></p>
+          <p id="brief-care"></p>
+        </div>
+        <button class="btn-sm" id="print">打印摘要 / 保存为 PDF</button>
       </section>
 
       <!-- ============ 九段式 ============ -->
@@ -40,12 +46,11 @@
       <!-- ============ 专科原始意见 ============ -->
       <section class="card" style="margin-top:20px;">
         <div class="result-head">
-          <h2>各专科的原始意见</h2>
+          <h2>专科分析明细</h2>
           <span class="meta" id="specialty-count"></span>
         </div>
         <p class="upload-hint" style="margin:0 0 6px;">
-          这里是每个专科 Agent 的结构化输出原文，未经二次总结。
-          上面第三节是它们的汇总。
+          下方保留各专科的 AI 分析原文，仅供参考。
         </p>
         <div id="specialties"></div>
       </section>
@@ -63,7 +68,7 @@
     </div>
   </div>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/result.js"></script>
+  <script src="/js/api.js?v=portal1"></script>
+  <script src="/js/result.js?v=portal1"></script>
 </body>
 </html>

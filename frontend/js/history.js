@@ -34,6 +34,20 @@
     }
   });
 
+  var search = document.getElementById("filter");
+  var matches = document.getElementById("matches");
+  function filterRows() {
+    var query = search.value.trim().toLowerCase();
+    var found = 0;
+    list.querySelectorAll(".session-item").forEach(function (row) {
+      row.hidden = !row.querySelector(".session-title").textContent.toLowerCase().includes(query);
+      if (!row.hidden) found++;
+    });
+    matches.hidden = !query;
+    matches.textContent = "匹配 " + found + " 条" + (offset < total ? "，加载更多可扩大搜索范围" : "");
+  }
+  search.addEventListener("input", filterRows);
+
   function load(reset) {
     if (reset) {
       offset = 0;
@@ -66,6 +80,7 @@
         }
 
         offset += items.length;
+        filterRows();
         countBox.textContent = total ? "共 " + total + " 条" : "";
         moreRow.hidden = offset >= total;
         moreBtn.disabled = false;

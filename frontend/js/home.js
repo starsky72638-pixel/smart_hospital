@@ -58,13 +58,14 @@
         // 清掉地址栏里的提示参数，否则刷新还会再弹一次
         history.replaceState(null, "", "/index.html");
         showHome();
+        newBtn.click();
       })
       .catch(function (err) {
         API.showError(err.detail || "进入失败，请稍后重试。");
       })
       .finally(function () {
         loginBtn.disabled = false;
-        loginBtn.textContent = "进入";
+        loginBtn.textContent = "开始智能问诊 →";
       });
   }
 
@@ -158,6 +159,5 @@
     showHome();
   } else {
     loginCard.hidden = false;
-    nicknameInput.focus();
   }
 })(window, document);
